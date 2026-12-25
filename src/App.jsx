@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import Public from './pages/Home';
 import { records } from './records';
-import { Logo, Theme, dateLabel } from './common';
+import { Logo, Theme, dateLabel, localOnly } from './common';
 import Dashboard, { Stock, Trend } from './Overview';
 import Table from './Table';
 import Editor, { titles } from './Editor';
@@ -75,6 +75,9 @@ async function request(url, body) {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const result = await response.json().catch(() => ({}));
+  // A hosted copy has no backend, so /api is simply not there.
+  if (!result.error && [404, 405].includes(response.status))
+    throw Object.assign(new Error(localOnly), { status: response.status });
   if (!response.ok || result.error)
     throw Object.assign(new Error(result.error || `Request failed (${response.status})`), {
       status: response.status,
@@ -185,7 +188,7 @@ export default function App() {
     return (
       <>
         {error && (
-          <div className="public-error" role="alert">
+          <div className="public-error" role={error === localOnly ? 'status' : 'alert'}>
             {error}
           </div>
         )}

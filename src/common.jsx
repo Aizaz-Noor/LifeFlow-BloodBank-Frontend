@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Moon, Sun, X } from 'lucide-react';
+export const localOnly = 'Live stock and staff sign-in are available only when the app runs locally.';
 export const groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 export const dateLabel = (value) =>
   value

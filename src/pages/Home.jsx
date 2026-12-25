@@ -39,14 +39,14 @@ function useDirectory(route) {
     setError(false);
     fetch('/api/' + route, { signal: abort.signal })
       .then((res) => {
-        if (!res.ok) throw Error();
+        if (!res.ok) throw Error(res.status === 404 ? 'local' : 'failed');
         return res.json();
       })
       .then((data) => {
         if (!abort.signal.aborted) setRows(data);
       })
-      .catch(() => {
-        if (!abort.signal.aborted) setError(true);
+      .catch((e) => {
+        if (!abort.signal.aborted) setError(e.message === 'local' ? 'local' : 'failed');
       });
     return () => abort.abort();
   }, [route, version]);
@@ -269,7 +269,9 @@ export default function Public({ theme, login }) {
         </section>
         <section id="camps" className="bound camps" data-nav="donors">
           <h2>Upcoming donation camps</h2>
-          {camps.error ? (
+          {camps.error === 'local' ? (
+            <p>The camp schedule is available only when the app runs locally.</p>
+          ) : camps.error ? (
             <button onClick={camps.refresh}>Retry camp schedule</button>
           ) : !camps.rows ? (
             <p role="status">Loading camps…</p>
@@ -313,7 +315,9 @@ export default function Public({ theme, login }) {
                 Refresh
               </button>
             </div>
-            {stock.error ? (
+            {stock.error === 'local' ? (
+              <p>Live stock is available only when the app runs locally.</p>
+            ) : stock.error ? (
               <p role="alert">Inventory unavailable. Refresh to retry.</p>
             ) : !stock.rows ? (
               <p role="status">Loading stock…</p>
