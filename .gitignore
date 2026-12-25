@@ -30,3 +30,7 @@ Thumbs.db
 
 # Vite cache
 .vite/
+
+# Coursework hand-in files, kept on this PC only
+submission/
+viva/
